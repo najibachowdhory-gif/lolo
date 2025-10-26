@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happiest Birthday, Dear!</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Use a fun, decorative pixel font for kawaii style --><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap" rel="stylesheet"> <!-- Keep Kalam for specific accents if needed --><style>
+        /* Define custom theme colors for a soft, pink, kawaii look */
+        :root {
+            --pink-light: #fbe6ec; /* Very light pink */
+            --pink-medium: #fdd5e5; /* Medium pink/primary color */
+            --pink-dark: #f0a3c7;   /* Darker accent pink */
+            --paper-blue: #94d0ff;
+            --paper-green: #a7f3d0;
+            --paper-yellow: #fde047;
+            --paper-pink: #fbcfe8;
+            --paper-purple: #c084fc;
+            --gift-red: #f43f5e; /* Rose Red for Gift Box */
+            --gift-accent: #fcd34d; /* Yellow for Bow */
+        }
+
+        /* Apply pixel font globally by default */
+        body {
+            font-family: 'Press Start 2P', cursive; /* Use pixel font */
+        }
+
+        /* Simulate the pink striped wall using a CSS gradient */
+        .striped-wall {
+            background: repeating-linear-gradient(
+                45deg,
+                var(--pink-light),
+                var(--pink-light) 15px,
+                #ffffff 15px,
+                #ffffff 30px
+            );
+            min-height: 100vh;
+        }
+
+        /* Jar Animation: Subtle continuous movement */
+        @keyframes jar-pulse {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-2px) scale(1.01); }
+        }
+
+        /* Custom styles for the jar and paper animation */
+        .jar-body {
+            height: 250px;
+            width: 150px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 5px solid var(--pink-dark);
+            border-radius: 0 0 70px 70px / 0 0 30px 30px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            animation: jar-pulse 4s ease-in-out infinite; /* Apply the subtle animation */
+        }
+
+        .jar-cap {
+            height: 30px;
+            width: 170px;
+            background-color: var(--pink-dark);
+            border-radius: 10px;
+            position: absolute;
+            top: -35px;
+            left: -10px;
+            z-index: 10;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.8s ease-in-out;
+        }
+        .jar-cap.open {
+            transform: translateY(-80px); /* Move cap up when opened */
+        }
+
+        .folded-paper-initial {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background-color: var(--paper-blue); /* Can remove this if all papers are white */
+            border-radius: 5px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* The animated paper element - now white with pink border */
+        .message-paper {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            width: 150px;
+            height: 150px;
+            background-color: white; /* All papers are white now */
+            border: 3px solid var(--pink-dark); /* Pink border */
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'Press Start 2P', cursive; /* Pixel font */
+            font-size: 0.8rem; /* Adjusted for pixel font */
+            font-weight: bold; /* Bold text */
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: all 0.5s ease-in-out, top 0.7s ease-in;
+            z-index: 5;
+        }
+
+        /* Animation States */
+        .paper-fold {
+            width: 30px;
+            height: 30px;
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+            top: 50px; /* Start position from jar opening */
+        }
+        .paper-unfold {
+            width: 250px;
+            height: 120px;
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+            top: 100px;
+            font-size: 0.8rem; /* Consistent font size when unfolded */
+        }
+        .paper-drop {
+            top: 600px; /* Drop far down */
+            opacity: 0;
+            transform: translateX(-50%) rotate(30deg);
+            transition: all 1s ease-in;
+        }
+
+        /* Gift Box Styles for sticker effect */
+        .gift-box {
+            background-color: var(--gift-red);
+            border: 6px solid var(--gift-accent);
+            box-shadow: 0 10px 30px rgba(240, 163, 199, 0.8); /* Pink glow shadow */
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.2),
+                rgba(255, 255, 255, 0.2) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+        .gift-box-bow {
+            background-color: var(--gift-accent);
+            border: 4px solid white;
+        }
+
+
+        /* Final Confetti Style */
+        .confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--pink-dark);
+            opacity: 0;
+            animation: fall 5s infinite;
+        }
+        
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+        
+    </style>
+</head>
+<body class="striped-wall flex flex-col items-center justify-center p-4">
+
+    <!-- Tailwind Config for Inter font and easy utility access --><script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'pixel': ['"Press Start 2P"', 'cursive'], /* Define pixel font */
+                        'kalam': ['Kalam', 'cursive'],
+                    },
+                    colors: {
+                        'kawaii-pink': 'var(--pink-medium)',
+                        'kawaii-dark': 'var(--pink-dark)',
+                        'table-pink': '#FFC0CB',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Main Scene Container --><div id="scene" class="flex flex-col items-center justify-end w-full max-w-lg mx-auto h-[90vh] relative p-4">
+
+        <!-- All background decorations removed --><!-- Jar Container --><div class="flex flex-col items-center relative mb-4 z-20">
+            <!-- Jar Cap --><div id="jar-cap" class="jar-cap"></div>
+            <!-- Jar Body --><div class="jar-body flex items-start justify-center pt-8">
+                <!-- Initial Folded Paper Pile (visual placeholder) - now white with pink border --><div class="absolute top-10 w-2/3 h-2/3 overflow-hidden">
+                    <div class="folded-paper-initial bg-white border-2 border-kawaii-dark" style="top: 50px;"></div>
+                    <div class="folded-paper-initial bg-white border-2 border-kawaii-dark" style="top: 80px;"></div>
+                    <div class="folded-paper-initial bg-white border-2 border-kawaii-dark" style="top: 110px;"></div>
+                </div>
+            </div>
+
+            <!-- Message Paper (The main dynamic element) --><div id="message-paper" class="message-paper">
+                <span id="message-text"></span>
+            </div>
+        </div>
+
+        <!-- The Pink Table --><div class="w-full h-40 bg-table-pink border-4 border-kawaii-dark rounded-t-3xl shadow-2xl relative z-10">
+            <div class="absolute inset-x-0 bottom-0 h-2 bg-kawaii-dark/20 rounded-t-3xl"></div>
+            <!-- Simple table legs visual --><div class="absolute bottom-[-100px] left-10 w-4 h-[100px] bg-kawaii-dark/30 rounded-t-lg"></div>
+            <div class="absolute bottom-[-100px] right-10 w-4 h-[100px] bg-kawaii-dark/30 rounded-t-lg"></div>
+        </div>
+
+        <!-- Final Confetti Layer --><div id="confetti-layer" class="confetti opacity-0 transition-opacity duration-1000">
+            <!-- Confetti pieces will be generated by JS --></div>
+
+        <!-- Final Big Birthday Text (Will fade out when gift appears) --><div id="final-message" class="absolute inset-0 flex items-center justify-center text-center p-8 bg-white/70 backdrop-blur-sm opacity-0 transition-opacity duration-1000 z-30 pointer-events-none">
+            <h1 class="text-5xl md:text-7xl font-pixel text-kawaii-dark drop-shadow-lg p-6 rounded-2xl bg-white/90">
+                Happy Birthday!
+            </h1>
+        </div>
+
+        <!-- Gift Box Container (New Element) --><div id="gift-box-container" class="absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-opacity duration-1000 z-40 pointer-events-none">
+            <div id="gift-box" class="gift-box w-64 h-64 shadow-2xl rounded-3xl relative transform scale-0 transition-all duration-700 p-4 flex flex-col items-center justify-center">
+                <!-- Bow/Ribbon --><div class="absolute top-[-25px] left-1/2 transform -translate-x-1/2 gift-box-bow w-10 h-10 rounded-full shadow-md z-10">
+                    <div class="absolute w-full h-2 bg-white top-1/2 transform -translate-y-1/2"></div>
+                </div>
+
+                <p id="gift-box-text" class="text-center font-pixel text-2xl text-white drop-shadow-md">Open it</p>
+                
+                <button id="gift-open-button"
+                    class="mt-4 bg-white text-kawaii-dark font-pixel py-2 px-6 rounded-full shadow-lg hover:scale-[1.05] transition-transform text-sm">
+                    Open Gift
+                </button>
+
+                <a id="gift-link" href="https://najibachowdhory-gif.github.io/p/" target="_blank" 
+                    class="hidden mt-6 text-center text-sm md:text-base text-white font-pixel underline hover:text-kawaii-dark transition-colors drop-shadow-lg">
+                    Click for your surprise!
+                </a>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Interaction Button --><button id="action-button"
+        class="bg-kawaii-dark text-white font-pixel py-3 px-6 rounded-full shadow-lg hover:shadow-xl transform hover:scale-[1.03] transition-all duration-300 z-40 mb-4 focus:outline-none focus:ring-4 focus:ring-kawaii-dark focus:ring-opacity-50 text-sm">
+        Open it
+    </button>
+
+
+    <script>
+        // Global variables for state and elements
+        let currentStep = 0;
+        const messages = [
+            "You are amazing",
+            "I'm so proud of you",
+            "You are the best",
+            "You are enough for me",
+            "Happiest Birthday My Dear"
+        ];
+        // We no longer need paperColors if all papers are white
+        // const paperColors = ['var(--paper-blue)', 'var(--paper-green)', 'var(--paper-yellow)', 'var(--paper-pink)', 'var(--paper-purple)'];
+
+        const button = document.getElementById('action-button');
+        const jarCap = document.getElementById('jar-cap');
+        const paper = document.getElementById('message-paper');
+        const paperText = document.getElementById('message-text');
+        const finalMessage = document.getElementById('final-message');
+        const confettiLayer = document.getElementById('confetti-layer');
+
+        // New elements for Gift Box
+        const giftBoxContainer = document.getElementById('gift-box-container');
+        const giftBox = document.getElementById('gift-box');
+        const giftOpenButton = document.getElementById('gift-open-button');
+        const giftLink = document.getElementById('gift-link');
+
+
+        // Utility function for exponential backoff (kept for completeness)
+        const exponentialBackoffFetch = async (url, options, retries = 3) => {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return response;
+                } catch (error) {
+                    if (i === retries - 1) {
+                        console.error("Max retries reached. Request failed:", error);
+                        throw error;
+                    }
+                    const delay = Math.pow(2, i) * 1000;
+                    console.warn(`Request failed. Retrying in ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        };
+
+        // --- Core Animation and Logic ---
+
+        // Step 0: Initial state, waiting for "Open it"
+        function handleStep0() {
+            jarCap.classList.add('open');
+            button.textContent = "Tap for more";
+            currentStep = 1;
+            // Introduce the first paper (color param is now ignored, as paper is always white)
+            setTimeout(() => {
+                showPaper(messages[0]);
+            }, 800); // Wait for cap to open
+        }
+
+        // Step 1-4: Paper drop, new paper intro
+        function handleStepNext() {
+            // 1. Drop the current paper
+            paper.classList.add('paper-drop');
+
+            // 2. Wait for the drop to start, then prepare the next paper
+            setTimeout(() => {
+                paper.classList.remove('paper-unfold', 'paper-drop');
+                showPaper(messages[currentStep]); // color param ignored
+                currentStep++;
+
+                // If this was the last message, change the button text
+                if (currentStep === messages.length) {
+                    button.textContent = "See my final wish!";
+                }
+            }, 500);
+        }
+
+        // Step 5: Final message sequence (Modified)
+        function handleStepFinal() {
+            // 1. Drop the last paper
+            paper.classList.add('paper-drop');
+            
+            // 2. Wait for the drop, then show final celebration
+            setTimeout(() => {
+                button.remove(); // Remove the button
+                paper.remove();  // Remove the paper element
+
+                // 3. Trigger confetti and final text
+                startConfetti();
+                finalMessage.classList.add('opacity-100');
+                
+                // 4. Transition to gift box after text appears
+                setTimeout(() => {
+                    showGiftBox();
+                    // Set currentStep to a value outside the message range to prevent re-entering next steps
+                    currentStep = 99; 
+                }, 1500); // Wait a moment after HBD text appears
+            }, 500);
+        }
+        
+        // New Step: Show Gift Box
+        function showGiftBox() {
+            // Fade out the final "Happy Birthday" text
+            finalMessage.classList.remove('opacity-100');
+            
+            // Show box
+            giftBoxContainer.classList.add('opacity-100', 'pointer-events-auto');
+            giftBox.classList.remove('scale-0'); // Scale up
+            giftBox.classList.add('scale-100');
+            
+            // Set up gift button handler
+            giftOpenButton.addEventListener('click', openGift);
+        }
+
+        // New Step: Open Gift
+        function openGift() {
+            giftOpenButton.classList.add('hidden');
+            document.getElementById('gift-box-text').textContent = "Surprise!";
+            giftLink.classList.remove('hidden');
+        }
+
+
+        // General handler based on the step
+        function handleInteraction() {
+            if (currentStep === 0) {
+                handleStep0();
+            } else if (currentStep < messages.length) {
+                handleStepNext();
+            } else if (currentStep === messages.length) {
+                handleStepFinal();
+            }
+            // Gift box interaction (Step 99) is handled by its dedicated button listener
+        }
+
+        // Handles the visual sequence of a paper appearing and unfolding
+        function showPaper(text) { // Removed color parameter as paper is always white
+            // Set new text (paper background/border is now static)
+            paperText.textContent = text;
+            paper.classList.add('paper-fold');
+            paper.classList.remove('opacity-0');
+
+            // Animate unfolding
+            setTimeout(() => {
+                paper.classList.remove('paper-fold');
+                paper.classList.add('paper-unfold');
+            }, 100);
+        }
+
+        // Confetti generation
+        function startConfetti() {
+            confettiLayer.classList.add('opacity-100');
+            const colors = [
+                'var(--pink-dark)', 
+                'var(--paper-blue)', 
+                'var(--paper-yellow)', 
+                'var(--paper-green)',
+                '#ffffff'
+            ];
+            const count = 50;
+
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.classList.add('confetti-piece');
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Randomize starting position and animation delay
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.animationDelay = `${Math.random() * 5}s`;
+                piece.style.animationDuration = `${2 + Math.random() * 3}s`;
+                piece.style.width = `${8 + Math.random() * 4}px`;
+                piece.style.height = `${8 + Math.random() * 4}px`;
+
+                confettiLayer.appendChild(piece);
+            }
+        }
+
+        // Initial setup and listener
+        document.addEventListener('DOMContentLoaded', () => {
+            button.addEventListener('click', handleInteraction);
+        });
+
+    </script>
+</body>
+</html>
